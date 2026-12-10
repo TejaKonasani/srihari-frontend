@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Video, Headphones, MapPin, Calendar, Clock, ArrowRight, ArrowLeft, CheckCircle, CreditCard } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
@@ -34,6 +34,14 @@ export default function BookPage() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
   const [reason, setReason] = useState('')
   const [symptoms, setSymptoms] = useState('')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const modeParam = params.get('mode')
+    if (modeParam && MODES.some((m) => m.id === modeParam && m.eligible)) {
+      setSelectedMode(modeParam)
+    }
+  }, [])
 
   const currentMode = MODES.find((m) => m.id === selectedMode)
 
@@ -407,8 +415,9 @@ export default function BookPage() {
   return (
     <div className="min-h-screen bg-ivory">
       <PublicHeader />
-      <main className="pt-16 lg:pt-20 pb-12">
+      <main className="pt-24 lg:pt-32 pb-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <h1 className="text-h1 text-dark-text text-center mb-6">Book Your Consultation</h1>
           {renderStepIndicator()}
           {step === 'mode' && renderModeStep()}
           {step === 'calendar' && renderCalendarStep()}

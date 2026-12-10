@@ -33,16 +33,12 @@ module.exports = {
         body: ['var(--font-inter)', 'sans-serif'],
       },
       screens: {
-        // Responsive breakpoints for all devices
-        xs: '320px',   // Small mobile
-        sm: '375px',   // Mobile
-        md: '414px',   // Large mobile
-        tablet: '768px', // Tablet portrait
-        'tablet-lg': '1024px', // Tablet landscape
-        laptop: '1280px', // Laptop
-        desktop: '1440px', // Desktop
-        '4k': '2560px', // Large desktop / TV
-        tv: '3200px',   // TV / Ultra-wide
+        xs: '320px',
+        sm: '640px',
+        md: '768px',
+        lg: '1024px',
+        xl: '1280px',
+        '2xl': '1536px',
       },
       borderRadius: {
         card: '16px',
