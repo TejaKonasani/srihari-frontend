@@ -167,8 +167,8 @@ export default function AppointmentsPage() {
                             </span>
                           </div>
                           <p className="text-small text-muted">
-                            Dr. S. Hari Rao &bull; #{apt.appointment_ref}
-                            {apt.invoice_number ? ` • ${apt.invoice_number}` : ''}
+                            Dr. Srihari &bull; #{apt.appointment_ref}
+                            {apt.invoice_number ? ` â€¢ ${apt.invoice_number}` : ''}
                           </p>
                           <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-primary-deep">
                             <span className="inline-flex items-center gap-1">

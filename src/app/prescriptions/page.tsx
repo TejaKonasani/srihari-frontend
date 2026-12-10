@@ -8,9 +8,9 @@ const PRESCRIPTIONS = [
   {
     id: 'RX-001',
     date: '2026-11-28',
-    doctor: 'Dr. S. Hari Rao',
-    diagnosis: 'Constitutional Homeopathic Care — Migraine Support',
-    remedies: ['Belladonna 30C — 4 pills twice daily for 14 days', 'Nux Vomica 200C — 1 dose at bedtime'],
+    doctor: 'Dr. Srihari',
+    diagnosis: 'Constitutional Homeopathic Care â€” Migraine Support',
+    remedies: ['Belladonna 30C â€” 4 pills twice daily for 14 days', 'Nux Vomica 200C â€” 1 dose at bedtime'],
     status: 'Active',
   },
 ]
@@ -40,7 +40,7 @@ export default function PrescriptionsPage() {
                         <h2 className="text-h3 font-semibold text-dark-text">{rx.id}</h2>
                         <span className="pill pill-success">{rx.status}</span>
                       </div>
-                      <p className="text-small text-muted">{rx.doctor} • <Calendar className="w-3.5 h-3.5 inline mr-1" />{rx.date}</p>
+                      <p className="text-small text-muted">{rx.doctor} â€¢ <Calendar className="w-3.5 h-3.5 inline mr-1" />{rx.date}</p>
                     </div>
                   </div>
                   <Link href="/medicines" className="btn btn-primary">

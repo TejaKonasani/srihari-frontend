@@ -107,7 +107,7 @@ export default function ServicesPage() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-h2 text-ivory mb-3">Ready to Begin?</h2>
             <p className="text-body text-ivory/80 mb-6">
-              Schedule your consultation with Dr. S. Hari Rao today.
+              Schedule your consultation with Dr. Srihari today.
             </p>
             <Link href="/book" className="btn bg-ivory text-primary-deep hover:bg-champagne">
               Book Consultation

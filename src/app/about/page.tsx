@@ -44,7 +44,7 @@ export default function AboutPage() {
                     <CheckCircle className="w-4 h-4 text-primary" />
                     Demo Practitioner Profile
                   </div>
-                  <h1 className="text-h1 text-primary-deep mb-4">About Dr. S. Hari Rao</h1>
+                  <h1 className="text-h1 text-primary-deep mb-4">About Dr. Srihari</h1>
                   <p className="text-body text-muted mb-6">
                     A dedicated homeopathic practitioner committed to providing compassionate,
                     personalized healthcare through the principles of classical homeopathy.
@@ -68,7 +68,7 @@ export default function AboutPage() {
                     />
                     <div className="p-5 flex items-center justify-between">
                       <div>
-                        <p className="font-heading text-xl text-primary-deep">Dr. S. Hari Rao</p>
+                        <p className="font-heading text-xl text-primary-deep">Dr. Srihari</p>
                         <p className="text-xs text-muted">BHMS &bull; Classical Homeopathy</p>
                       </div>
                       <span className="pill pill-success">Online-First</span>
@@ -111,8 +111,8 @@ export default function AboutPage() {
               <div>
                 <h2 className="text-h2 text-dark-text mb-4">Practice Philosophy</h2>
                 <p className="text-body text-muted mb-6">
-                  Dr. Hari Rao follows the classical principles of homeopathy, focusing on 
-                  individualized treatment that addresses the whole person — physical, mental, 
+                  Dr. Srihari follows the classical principles of homeopathy, focusing on 
+                  individualized treatment that addresses the whole person â€” physical, mental, 
                   and emotional. Each patient receives a unique treatment plan based on their 
                   complete symptom profile.
                 </p>
@@ -128,7 +128,7 @@ export default function AboutPage() {
               <div>
                 <h2 className="text-h2 text-dark-text mb-4">Areas of Practice</h2>
                 <p className="text-body text-muted mb-6">
-                  While homeopathy treats the individual rather than the disease, Dr. Hari Rao 
+                  While homeopathy treats the individual rather than the disease, Dr. Srihari 
                   has particular experience in the following areas:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -157,7 +157,7 @@ export default function AboutPage() {
                   <Clock className="w-6 h-6 text-primary" />
                 </div>
                 <h3 className="font-heading font-semibold text-dark-text mb-1">Working Hours</h3>
-                <p className="text-sm text-muted">Mon–Sat, 09:00–18:00 IST</p>
+                <p className="text-sm text-muted">Monâ€“Sat, 09:00â€“18:00 IST</p>
               </Card>
               <Card className="text-center">
                 <div className="w-12 h-12 bg-sage rounded-xl flex items-center justify-center mx-auto mb-3">
@@ -178,7 +178,7 @@ export default function AboutPage() {
                   <Award className="w-6 h-6 text-primary" />
                 </div>
                 <h3 className="font-heading font-semibold text-dark-text mb-1">Consultations/Month</h3>
-                <p className="text-sm text-muted">100–300 patients</p>
+                <p className="text-sm text-muted">100â€“300 patients</p>
               </Card>
             </div>
           </div>
@@ -189,7 +189,7 @@ export default function AboutPage() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-h2 text-primary-foreground mb-4">Start Your Consultation</h2>
             <p className="text-body text-primary-foreground/80 mb-8">
-              Book an appointment with Dr. S. Hari Rao and experience personalized homeopathic care.
+              Book an appointment with Dr. Srihari and experience personalized homeopathic care.
             </p>
             <Link href="/book" className="btn bg-primary-foreground text-primary hover:bg-white text-base">
               <Calendar className="w-5 h-5 mr-2" />

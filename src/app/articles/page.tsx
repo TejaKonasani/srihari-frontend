@@ -25,7 +25,7 @@ const ARTICLES: Article[] = [
     title: "Understanding Homeopathy: A Beginner's Guide",
     excerpt: 'Learn the fundamental principles of homeopathy, how remedies work, and what to expect from your first consultation.',
     content:
-      'Homeopathy is a holistic system of medicine founded on the principle of treating each individual as a whole rather than focusing solely on isolated symptoms. During your initial consultation, Dr. S. Hari Rao takes a detailed case history covering physical symptoms, triggers, sleep patterns, stress, and constitutional traits to select a personalized remedy.',
+      'Homeopathy is a holistic system of medicine founded on the principle of treating each individual as a whole rather than focusing solely on isolated symptoms. During your initial consultation, Dr. Srihari takes a detailed case history covering physical symptoms, triggers, sleep patterns, stress, and constitutional traits to select a personalized remedy.',
     category: 'Education',
     date: '2026-12-05',
     readTime: '5 min read',
@@ -69,7 +69,7 @@ const ARTICLES: Article[] = [
     title: 'The Role of Diet in Homeopathic Treatment',
     excerpt: 'Understand how dietary choices can support your homeopathic treatment and which foods to be mindful of.',
     content:
-      'Taking homeopathic pills on a clean palate—typically 15 to 20 minutes away from strong coffee, mint, or meals—helps absorption. A balanced whole-food diet and adequate hydration further support recovery.',
+      'Taking homeopathic pills on a clean palateâ€”typically 15 to 20 minutes away from strong coffee, mint, or mealsâ€”helps absorption. A balanced whole-food diet and adequate hydration further support recovery.',
     category: 'Wellness',
     date: '2026-11-10',
     readTime: '5 min read',
@@ -260,7 +260,7 @@ export default function ArticlesPage() {
                   month: 'short',
                   year: 'numeric',
                 })}{' '}
-                • {activeArticle.readTime}
+                â€¢ {activeArticle.readTime}
               </p>
               <p className="text-body text-dark-text leading-relaxed mb-6">{activeArticle.content}</p>
               <div className="flex justify-end gap-3 pt-4 border-t border-dark-text/10">

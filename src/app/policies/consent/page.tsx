@@ -14,7 +14,7 @@ export default function ConsentPage() {
             <section>
               <h2 className="text-h3 font-semibold mb-2">1. Consent to Online Consultation</h2>
               <p className="text-muted">
-                By booking an online video or audio consultation, you consent to receiving homeopathic medical advice remotely via telemedicine from Dr. S. Hari Rao (BHMS).
+                By booking an online video or audio consultation, you consent to receiving homeopathic medical advice remotely via telemedicine from Dr. Srihari (BHMS).
               </p>
             </section>
             <section>

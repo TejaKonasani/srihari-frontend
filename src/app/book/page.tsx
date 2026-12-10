@@ -512,7 +512,7 @@ export default function BookPage() {
       </button>
       <h2 className="text-h2 text-primary-deep text-[28px] mb-2">Patient &amp; Visit Details</h2>
       <p className="text-body text-muted mb-6">
-        No prior sign-up needed. Enter your details below—we will automatically create your patient portal access after confirmation.
+        No prior sign-up needed. Enter your details belowâ€”we will automatically create your patient portal access after confirmation.
       </p>
 
       <div className="card space-y-5">
@@ -643,7 +643,7 @@ export default function BookPage() {
 
         <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-sage/45 text-xs text-primary-deep">
           <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-          <span>Your personal and clinical details are encrypted and shared only with Dr. S. Hari Rao.</span>
+          <span>Your personal and clinical details are encrypted and shared only with Dr. Srihari.</span>
         </div>
       </div>
 
@@ -976,7 +976,7 @@ export default function BookPage() {
                     <UserCheck className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="font-heading text-lg text-primary-deep">Dr. S. Hari Rao</p>
+                    <p className="font-heading text-lg text-primary-deep">Dr. Srihari</p>
                     <p className="text-xs text-muted">BHMS (Demo) &bull; Homeopathy Practitioner</p>
                   </div>
                 </div>
@@ -995,13 +995,13 @@ export default function BookPage() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted">Duration</span>
                   <span className="font-semibold text-primary-deep">
-                    {currentMode ? `${currentMode.duration} min` : '—'}
+                    {currentMode ? `${currentMode.duration} min` : 'â€”'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm pt-2 border-t border-botanical-border">
                   <span className="text-muted">Fee</span>
                   <span className="text-lg font-heading font-bold text-primary-deep">
-                    {currentMode ? formatCurrency(currentMode.price) : '—'}
+                    {currentMode ? formatCurrency(currentMode.price) : 'â€”'}
                   </span>
                 </div>
               </div>

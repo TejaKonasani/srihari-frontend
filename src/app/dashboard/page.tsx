@@ -202,7 +202,7 @@ export default function DashboardPage() {
                     </span>
                   </div>
                   <h2 className="text-h3 font-heading font-semibold text-ivory mb-1 capitalize">
-                    {activeApt.mode} Consultation with Dr. S. Hari Rao
+                    {activeApt.mode} Consultation with Dr. Srihari
                   </h2>
                   <p className="text-sm text-ivory/85">
                     {new Date(activeApt.scheduled_at).toLocaleString('en-IN', {
@@ -240,7 +240,7 @@ export default function DashboardPage() {
               <div>
                 <h2 className="text-h3 text-primary-deep mb-1">No Upcoming Appointments</h2>
                 <p className="text-small text-muted">
-                  Book an online video, audio, or in-person consultation with Dr. S. Hari Rao.
+                  Book an online video, audio, or in-person consultation with Dr. Srihari.
                 </p>
               </div>
               <Link href="/book" className="btn btn-primary">

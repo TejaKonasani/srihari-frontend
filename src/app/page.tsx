@@ -159,7 +159,7 @@ export default function HomePage() {
                 </h1>
 
                 <p className="text-body md:text-lg text-muted max-w-xl">
-                  Online homeopathic consultations, made simple. Connect with Dr. S. Hari Rao from the comfort of home for unhurried, individualized wellness care.
+                  Online homeopathic consultations, made simple. Connect with Dr. Srihari from the comfort of home for unhurried, individualized wellness care.
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-1">
@@ -291,7 +291,7 @@ export default function HomePage() {
                 <p className="font-body font-bold text-xs uppercase tracking-[2px] text-olive-sage">
                   Meet Your Practitioner
                 </p>
-                <h2 className="text-h2 text-primary-deep">Dr. S. Hari Rao</h2>
+                <h2 className="text-h2 text-primary-deep">Dr. Srihari</h2>
                 <p className="text-sm font-semibold text-primary">
                   BHMS (Demo Profile) &bull; Classical &amp; Constitutional Homeopathy
                 </p>

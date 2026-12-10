@@ -23,9 +23,9 @@ const manrope = Manrope({
 })
 
 export const metadata: Metadata = {
-  title: "Dr. Srihari's Homeopathy & Wellness — Thoughtful Care, Naturally",
+  title: "Dr. Srihari's Homeopathy & Wellness â€” Thoughtful Care, Naturally",
   description:
-    'Online homeopathic consultations, made simple. Personalized constitutional care with Dr. S. Hari Rao.',
+    'Online homeopathic consultations, made simple. Personalized constitutional care with Dr. Srihari.',
   keywords:
     'homeopathy, homeopathic doctor, Hyderabad, online consultation, video consultation, natural wellness',
 }
