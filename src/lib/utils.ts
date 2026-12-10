@@ -23,8 +23,8 @@ export function formatTime(date: Date | string): string {
   })
 }
 
-export function formatCurrency(amount: number): string {
-  return `₹${amount.toLocaleString('en-IN')}`
+export function formatCurrency(amount: number | undefined | null): string {
+  return `₹${Number(amount ?? 0).toLocaleString('en-IN')}`
 }
 
 export function validateEmail(email: string): boolean {

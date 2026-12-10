@@ -111,7 +111,7 @@ export default function ArticlesPage() {
   return (
     <div className="min-h-screen bg-ivory">
       <PublicHeader />
-      <main className="pt-16 lg:pt-20 pb-12">
+      <main className="pt-[76px] lg:pt-[84px] pb-12">
         {/* Hero */}
         <section className="bg-gradient-to-br from-sage/30 to-ivory py-12 sm:py-16 lg:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

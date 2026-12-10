@@ -1,6 +1,20 @@
 import type { Metadata, Viewport } from 'next'
-import { Manrope, Inter } from 'next/font/google'
+import { Cormorant_Garamond, DM_Serif_Display, Manrope } from 'next/font/google'
 import './globals.css'
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-cormorant',
+  display: 'swap',
+})
+
+const dmSerif = DM_Serif_Display({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-dm-serif',
+  display: 'swap',
+})
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -8,16 +22,12 @@ const manrope = Manrope({
   display: 'swap',
 })
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
-  title: 'Srihari Homeopathy - Premium Homeopathic Care',
-  description: 'Professional homeopathy practice in Hyderabad. Online video consultations, appointment booking, and medicine delivery. Book your consultation today.',
-  keywords: 'homeopathy, homeopathic doctor, Hyderabad, online consultation, video consultation, natural medicine',
+  title: "Dr. Srihari's Homeopathy & Wellness — Thoughtful Care, Naturally",
+  description:
+    'Online homeopathic consultations, made simple. Personalized constitutional care with Dr. S. Hari Rao.',
+  keywords:
+    'homeopathy, homeopathic doctor, Hyderabad, online consultation, video consultation, natural wellness',
 }
 
 export const viewport: Viewport = {
@@ -25,7 +35,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#174C47',
+  themeColor: '#164D38',
 }
 
 export default function RootLayout({
@@ -34,8 +44,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
-      <body className="font-body antialiased">
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${dmSerif.variable} ${manrope.variable}`}
+    >
+      <body className="font-body antialiased bg-ivory text-dark-text selection:bg-sage selection:text-primary-deep">
         {children}
       </body>
     </html>

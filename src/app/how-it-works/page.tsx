@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { CheckCircle, ArrowRight, UserPlus, Calendar, CreditCard, Video, FileText } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
+import { BotanicalBackground } from '@/components/botanical/BotanicalBackground'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 
@@ -20,9 +21,9 @@ const STEPS = [
   },
   {
     icon: CreditCard,
-    title: 'Pay Securely',
-    description: 'Complete payment through our secure Razorpay gateway before your appointment is confirmed. We accept all major cards and UPI.',
-    detail: 'Payment before confirmation',
+    title: 'Confirm Your Booking',
+    description: 'Review your consultation fee and confirm via Cash or test payment bypass before your appointment is scheduled.',
+    detail: 'Transparent fee confirmation',
   },
   {
     icon: Video,

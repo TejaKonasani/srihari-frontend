@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Calendar, Award, BookOpen, Clock, Globe, CheckCircle } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
+import { BotanicalBackground } from '@/components/botanical/BotanicalBackground'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 
@@ -32,45 +33,52 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-ivory">
       <PublicHeader />
-      <main className="pt-16 lg:pt-20 pb-12">
+      <main className="pt-[76px] lg:pt-[84px] pb-12">
         {/* Hero */}
-        <section className="bg-gradient-to-br from-sage/30 to-ivory py-12 sm:py-16 lg:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-sage/50 rounded-full text-sm text-primary font-medium mb-4">
-                  <CheckCircle className="w-4 h-4" />
-                  Verified Practitioner
+        <BotanicalBackground intensity="hero" className="border-b border-botanical-border/70">
+          <section className="py-12 sm:py-16 lg:py-20">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-champagne/80 rounded-full text-sm text-primary-deep font-semibold mb-4">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Demo Practitioner Profile
+                  </div>
+                  <h1 className="text-h1 text-primary-deep mb-4">About Dr. S. Hari Rao</h1>
+                  <p className="text-body text-muted mb-6">
+                    A dedicated homeopathic practitioner committed to providing compassionate,
+                    personalized healthcare through the principles of classical homeopathy.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Link href="/book" className="btn btn-primary">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Book Consultation
+                    </Link>
+                    <Link href="/services" className="btn btn-secondary">
+                      View Services
+                    </Link>
+                  </div>
                 </div>
-                <h1 className="text-h1 text-dark-text mb-4">About Dr. S. Hari Rao</h1>
-                <p className="text-body text-muted mb-6">
-                  A dedicated homeopathic practitioner committed to providing compassionate, 
-                  personalized healthcare through the principles of classical homeopathy.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link href="/book" className="btn btn-primary">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    Book Consultation
-                  </Link>
-                  <Link href="/services" className="btn btn-secondary">
-                    View Services
-                  </Link>
-                </div>
-              </div>
-              <div className="flex justify-center lg:justify-end">
-                <div className="w-56 h-56 sm:w-64 sm:h-64 lg:w-80 lg:h-80 bg-gradient-to-br from-sage to-accent rounded-2xl flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <span className="text-3xl sm:text-4xl font-heading font-bold text-primary">SH</span>
+                <div className="flex justify-center lg:justify-end">
+                  <div className="w-full max-w-md rounded-[24px] overflow-hidden border border-botanical-border bg-white shadow-card">
+                    <img
+                      src="/images/hero-remedies.jpg"
+                      alt="Homeopathic remedies and botanical care"
+                      className="w-full h-56 object-cover"
+                    />
+                    <div className="p-5 flex items-center justify-between">
+                      <div>
+                        <p className="font-heading text-xl text-primary-deep">Dr. S. Hari Rao</p>
+                        <p className="text-xs text-muted">BHMS &bull; Classical Homeopathy</p>
+                      </div>
+                      <span className="pill pill-success">Online-First</span>
                     </div>
-                    <p className="font-heading font-semibold text-dark-text text-sm sm:text-base">Dr. S. Hari Rao</p>
-                    <p className="text-xs text-muted">BHMS</p>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </BotanicalBackground>
 
         {/* Qualifications */}
         <section className="py-12 sm:py-16">

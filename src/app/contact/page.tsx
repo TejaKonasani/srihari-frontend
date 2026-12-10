@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Mail, Phone, MapPin, Clock, MessageCircle, Send } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
+import { BotanicalBackground } from '@/components/botanical/BotanicalBackground'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 
@@ -9,16 +10,18 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-ivory">
       <PublicHeader />
-      <main className="pt-16 lg:pt-20 pb-12">
+      <main className="pt-[76px] lg:pt-[84px] pb-12">
         {/* Hero */}
-        <section className="bg-gradient-to-br from-sage/30 to-ivory py-12 sm:py-16 lg:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-h1 text-dark-text mb-4">Contact Us</h1>
-            <p className="text-body text-muted max-w-2xl mx-auto">
-              Have a question or need help booking? Reach out to us through any of the channels below.
-            </p>
-          </div>
-        </section>
+        <BotanicalBackground intensity="section" className="border-b border-botanical-border/70">
+          <section className="py-12 sm:py-16 lg:py-20">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <h1 className="text-h1 text-primary-deep mb-4">Contact Us</h1>
+              <p className="text-body text-muted max-w-2xl mx-auto">
+                Have a question or need help booking? Reach out to us through any of the channels below.
+              </p>
+            </div>
+          </section>
+        </BotanicalBackground>
 
         <section className="py-12 sm:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
