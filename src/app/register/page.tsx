@@ -14,6 +14,7 @@ import {
   CalendarCheck,
   FileText,
   HeartPulse,
+  Leaf,
 } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
@@ -109,19 +110,28 @@ export default function RegisterPage() {
                   ))}
                 </div>
 
-                <div className="hidden lg:block max-w-md rounded-[24px] overflow-hidden border border-botanical-border shadow-card">
+                <div className="hidden lg:block max-w-lg -ml-4 pt-2">
                   <img
                     src="/images/hero-remedies.jpg"
                     alt="Homeopathic remedy bottles and chamomile flowers"
-                    className="w-full h-44 object-cover"
+                    className="w-full h-52 object-cover"
+                    style={{
+                      WebkitMaskImage:
+                        'radial-gradient(closest-side at 50% 52%, #000 44%, rgba(0,0,0,0.55) 72%, transparent 100%)',
+                      maskImage:
+                        'radial-gradient(closest-side at 50% 52%, #000 44%, rgba(0,0,0,0.55) 72%, transparent 100%)',
+                    }}
                   />
                 </div>
               </div>
 
               {/* Right Create Account Card */}
-              <div className="lg:col-span-6 w-full max-w-md mx-auto">
+              <div className="lg:col-span-5 lg:col-start-8 w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
                 <div className="card bg-white/95 backdrop-blur-sm p-6 sm:p-8 shadow-card-hover">
                   <div className="text-center mb-6">
+                    <div className="flex justify-center mb-2">
+                      <Leaf className="w-6 h-6 text-olive-sage" aria-hidden="true" />
+                    </div>
                     <div className="md:hidden mb-3">
                       <BrandWordmark size="sm" href="" />
                     </div>

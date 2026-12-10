@@ -50,9 +50,9 @@ export default function LoginPage() {
         <BotanicalBackground intensity="hero" className="min-h-[calc(100vh-84px)] flex items-center py-10 lg:py-16">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <div className="hidden md:block lg:col-span-6 space-y-6">
+              <div className="hidden md:block lg:col-span-6 space-y-5">
                 <BrandWordmark size="lg" href="" />
-                <h1 className="text-hero text-primary-deep text-[40px] lg:text-[52px]">
+                <h1 className="text-hero text-primary-deep text-[40px] lg:text-[54px]">
                   Welcome Back
                 </h1>
                 <p className="text-body text-muted max-w-md">
@@ -74,18 +74,27 @@ export default function LoginPage() {
                   ))}
                 </div>
 
-                <div className="hidden lg:block max-w-md rounded-[24px] overflow-hidden border border-botanical-border shadow-card">
+                <div className="hidden lg:block max-w-lg -ml-4 pt-2">
                   <img
                     src="/images/hero-remedies.jpg"
                     alt="Homeopathic remedies and botanicals"
-                    className="w-full h-48 object-cover"
+                    className="w-full h-56 object-cover"
+                    style={{
+                      WebkitMaskImage:
+                        'radial-gradient(closest-side at 50% 52%, #000 44%, rgba(0,0,0,0.55) 72%, transparent 100%)',
+                      maskImage:
+                        'radial-gradient(closest-side at 50% 52%, #000 44%, rgba(0,0,0,0.55) 72%, transparent 100%)',
+                    }}
                   />
                 </div>
               </div>
 
-              <div className="lg:col-span-6 w-full max-w-md mx-auto">
+              <div className="lg:col-span-5 lg:col-start-8 w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
                 <div className="card bg-white/95 backdrop-blur-sm p-6 sm:p-8 shadow-card-hover">
                   <div className="text-center mb-6">
+                    <div className="flex justify-center mb-2">
+                      <Leaf className="w-6 h-6 text-olive-sage" aria-hidden="true" />
+                    </div>
                     <div className="md:hidden mb-3">
                       <BrandWordmark size="sm" href="" />
                     </div>

@@ -18,26 +18,36 @@ export function BotanicalBackground({
 }: BotanicalBackgroundProps) {
   return (
     <div
-      className={cn('relative overflow-hidden', className)}
+      className={cn('relative w-full overflow-hidden', className)}
       style={{
         background:
           intensity === 'calm'
             ? 'linear-gradient(180deg, #FFF9EF 0%, #F8F2E7 100%)'
-            : 'linear-gradient(135deg, #FFF9EF 0%, #F8F2E7 55%, #E8EEDC 100%)',
+            : 'linear-gradient(135deg, #FFF9EF 0%, #F8F2E7 48%, #E8EEDC 100%)',
       }}
     >
       {/* Layer 4: Soft radial sunlight & bokeh */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-10%] w-[520px] h-[520px] rounded-full opacity-50 blur-3xl"
+        className="pointer-events-none absolute -top-28 right-[-8%] w-[560px] h-[560px] rounded-full opacity-60 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(242,223,195,0.65) 0%, rgba(199,217,181,0.28) 50%, rgba(255,249,239,0) 75%)',
+            'radial-gradient(circle, rgba(242,223,195,0.75) 0%, rgba(199,217,181,0.34) 48%, rgba(255,249,239,0) 76%)',
         }}
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-[-8%] w-[440px] h-[440px] rounded-full opacity-45 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(199,217,181,0.55) 0%, rgba(242,223,195,0.22) 55%, rgba(255,249,239,0) 80%)',
+        }}
+      />
+
       {intensity !== 'calm' && (
         <OrganicLightWaves subtle={intensity === 'section'} />
       )}
+
       <FloatingLeaves
         density={
           intensity === 'hero'
@@ -47,7 +57,8 @@ export function BotanicalBackground({
             : 'minimal'
         }
       />
-      <div className="relative z-10">{children}</div>
+
+      <div className="relative z-10 w-full">{children}</div>
     </div>
   )
 }

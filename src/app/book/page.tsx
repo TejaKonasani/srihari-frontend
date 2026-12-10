@@ -185,14 +185,14 @@ export default function BookPage() {
     const labels = ['Mode', 'Date & Time', 'Details', 'Review', 'Confirm']
 
     return (
-      <div className="flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
+      <div className="flex items-center justify-center gap-1 sm:gap-3 flex-nowrap">
         {labels.map((label, i) => {
           const isActive = i === currentIndex || (currentIndex === 5 && i === 4)
           const isCompleted = i < currentIndex
           return (
             <div key={label} className="flex items-center">
               <div
-                className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                   isActive
                     ? 'bg-primary text-white shadow-btn'
                     : isCompleted

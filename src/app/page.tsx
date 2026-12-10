@@ -197,18 +197,26 @@ export default function HomePage() {
               </div>
 
               <div className="lg:col-span-6">
-                <div className="relative mx-auto max-w-xl lg:max-w-none">
-                  <div className="relative rounded-[28px] overflow-hidden border border-botanical-border bg-cream shadow-card">
-                    <img
-                      src="/images/hero-remedies.jpg"
-                      alt="Amber homeopathic remedy bottles, sugar globules, mortar and pestle with chamomile flowers and fresh leaves"
-                      className="w-full h-[280px] sm:h-[360px] lg:h-[440px] object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary-deep/15 via-transparent to-ivory/10"
-                    />
-                  </div>
+                <div className="relative mx-auto max-w-xl lg:max-w-none flex items-center justify-center">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-4 rounded-full blur-2xl opacity-70"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(242,223,195,0.65) 0%, rgba(199,217,181,0.35) 55%, transparent 78%)',
+                    }}
+                  />
+                  <img
+                    src="/images/hero-remedies.jpg"
+                    alt="Amber homeopathic remedy bottles, sugar globules, mortar and pestle with chamomile flowers and fresh leaves"
+                    className="relative w-full h-[260px] sm:h-[360px] lg:h-[460px] object-cover"
+                    style={{
+                      WebkitMaskImage:
+                        'radial-gradient(closest-side at 50% 50%, #000 46%, rgba(0,0,0,0.6) 74%, transparent 100%)',
+                      maskImage:
+                        'radial-gradient(closest-side at 50% 50%, #000 46%, rgba(0,0,0,0.6) 74%, transparent 100%)',
+                    }}
+                  />
                 </div>
               </div>
             </div>
