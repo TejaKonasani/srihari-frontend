@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { Video, Clock, Calendar, ArrowLeft, ShieldCheck } from 'lucide-react'
+import { Video, Headphones, Clock, Calendar, ArrowLeft, ShieldCheck, ExternalLink } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
 import { BotanicalBackground } from '@/components/botanical/BotanicalBackground'
-import { API_URL } from '@/lib/api'
+import { API_URL, getToken, getUser } from '@/lib/api'
 
 interface RoomStatus {
   appointment_ref: string
@@ -26,10 +26,16 @@ export default function ConsultationRoomPage() {
   const [room, setRoom] = useState<RoomStatus | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [userRole, setUserRole] = useState<string>('patient')
 
   useEffect(() => {
     if (!ref) return
-    fetch(`${API_URL}/api/appointments/public/${encodeURIComponent(ref)}`)
+    const u = getUser()
+    if (u?.role) setUserRole(u.role)
+    const token = getToken()
+    fetch(`${API_URL}/api/appointments/public/${encodeURIComponent(ref)}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then(async (r) => {
         const data = await r.json().catch(() => ({}))
         if (!r.ok) {
@@ -50,12 +56,18 @@ export default function ConsultationRoomPage() {
       })
     : ''
 
+  const isAudioOnly = room?.mode === 'audio'
+  const embedUrl = room?.meeting_url
+    ? `${room.meeting_url}#config.startWithVideoMuted=${isAudioOnly ? 'true' : 'false'}&config.prejoinPageEnabled=true`
+    : ''
+  const backHref = ['doctor', 'admin', 'owner'].includes(userRole) ? '/doctor' : '/dashboard'
+
   return (
     <div className="min-h-screen bg-ivory flex flex-col">
       <PublicHeader />
       <main className="flex-1 pt-[76px] lg:pt-[84px]">
-        <BotanicalBackground intensity="calm" className="min-h-[calc(100vh-84px)] flex items-center justify-center py-12">
-          <div className="max-w-lg w-full px-4">
+        <BotanicalBackground intensity="calm" className="min-h-[calc(100vh-84px)] flex items-center justify-center py-8 sm:py-12">
+          <div className={room?.can_join && embedUrl ? 'max-w-5xl w-full px-4' : 'max-w-lg w-full px-4'}>
             <div className="card bg-white/95 p-6 sm:p-8 text-center space-y-5 shadow-card-hover">
               {loading ? (
                 <p className="text-body text-muted">Checking consultation schedule...</p>
@@ -63,32 +75,52 @@ export default function ConsultationRoomPage() {
                 <>
                   <h1 className="text-h2 text-primary-deep">Room Unavailable</h1>
                   <p className="text-body text-muted">{error}</p>
-                  <Link href="/dashboard" className="btn btn-primary">
+                  <Link href={backHref} className="btn btn-primary">
                     <ArrowLeft className="w-4 h-4 mr-2" />
-                    Back to Dashboard
+                    Back to Portal
                   </Link>
                 </>
-              ) : room?.can_join && room.meeting_url ? (
+              ) : room?.can_join && embedUrl ? (
                 <>
-                  <div className="w-16 h-16 bg-sage rounded-full flex items-center justify-center mx-auto text-primary">
-                    <Video className="w-8 h-8" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-left">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 bg-sage rounded-2xl flex items-center justify-center text-primary shrink-0">
+                        {isAudioOnly ? <Headphones className="w-6 h-6" /> : <Video className="w-6 h-6" />}
+                      </div>
+                      <div>
+                        <h1 className="text-h3 text-primary-deep capitalize">
+                          {room.mode} Consultation Room (#{room.appointment_ref})
+                        </h1>
+                        <p className="text-xs text-muted">
+                          {formattedTime} IST &bull; {isAudioOnly ? 'Audio-only mode' : 'Video & Audio mode'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={room.meeting_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary text-xs px-3 min-h-[40px]"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                        Open in New Tab
+                      </a>
+                      <Link href={backHref} className="btn btn-primary text-xs px-3 min-h-[40px]">
+                        Return to Portal
+                      </Link>
+                    </div>
                   </div>
-                  <h1 className="text-h2 text-primary-deep">Your Consultation Room is Open</h1>
-                  <p className="text-small text-muted">
-                    Appointment <strong>#{room.appointment_ref}</strong> &bull; {formattedTime} IST
-                  </p>
-                  <a
-                    href={room.meeting_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary w-full"
-                  >
-                    <Video className="w-4 h-4 mr-2" />
-                    Join Jitsi Consultation Now
-                  </a>
-                  <Link href="/dashboard" className="btn btn-secondary w-full">
-                    Return to Dashboard
-                  </Link>
+
+                  {/* Embedded Jitsi Consultation inside the website */}
+                  <div className="w-full rounded-[18px] overflow-hidden border border-botanical-border bg-primary-dark">
+                    <iframe
+                      src={embedUrl}
+                      title={`Consultation Room ${room.appointment_ref}`}
+                      allow="camera; microphone; fullscreen; display-capture; autoplay"
+                      className="w-full h-[460px] sm:h-[540px] border-0"
+                    />
+                  </div>
                 </>
               ) : (
                 <>
@@ -97,11 +129,11 @@ export default function ConsultationRoomPage() {
                   </div>
                   <h1 className="text-h2 text-primary-deep">Meeting Scheduled</h1>
                   <p className="text-body text-dark-text">
-                    This consultation room is scheduled for{' '}
+                    This {room?.mode} consultation room is scheduled for{' '}
                     <strong>{formattedTime} IST</strong>.
                   </p>
                   <p className="text-small text-muted">
-                    For your privacy and security, the consultation link opens 15 minutes before the scheduled date and time. Please return at that time.
+                    For your privacy and security, the consultation room opens inside this page 15 minutes before the scheduled date and time.
                   </p>
                   <div className="p-3.5 rounded-2xl bg-sage/45 text-xs text-primary-deep flex items-center justify-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-primary shrink-0" />

@@ -174,9 +174,6 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/staff" className="btn btn-tertiary text-xs">
-                Doctor / Staff Console
-              </Link>
               {user ? (
                 <Button variant="secondary" onClick={handleLogout}>
                   <LogOut className="w-4 h-4 mr-2" />

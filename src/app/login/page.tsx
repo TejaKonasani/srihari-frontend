@@ -32,7 +32,11 @@ export default function LoginPage() {
       const data = await res.json().catch(() => ({}))
       if (res.ok && data.token && data.user) {
         setSession(data.user, data.token)
-        router.push('/dashboard')
+        if (['doctor', 'admin', 'assistant', 'owner'].includes(data.user.role)) {
+          router.push('/doctor')
+        } else {
+          router.push('/dashboard')
+        }
         return
       }
       setError(data.error || 'Invalid email or password')
