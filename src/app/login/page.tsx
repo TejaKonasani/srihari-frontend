@@ -8,6 +8,7 @@ import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { API_URL, setSession } from '@/lib/api'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -22,28 +23,20 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL
-      if (apiUrl) {
-        const res = await fetch(`${apiUrl}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
-        })
-        if (res.ok) {
-          const data = await res.json()
-          if (data.token) {
-            localStorage.setItem('srihari_token', data.token)
-          }
-          router.push('/dashboard')
-          return
-        }
-        const errData = await res.json().catch(() => ({}))
-        setError(errData.error || 'Invalid email or password')
+      const res = await fetch(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.token && data.user) {
+        setSession(data.user, data.token)
+        router.push('/dashboard')
         return
       }
-      router.push('/dashboard')
+      setError(data.error || 'Invalid email or password')
     } catch {
-      router.push('/dashboard')
+      setError('Unable to reach server. Please try again.')
     } finally {
       setLoading(false)
     }

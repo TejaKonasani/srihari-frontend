@@ -2,12 +2,18 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Video, Headphones, MapPin, Calendar, Clock, ArrowRight, ArrowLeft, CheckCircle, CreditCard } from 'lucide-react'
+import { Video, Headphones, MapPin, Calendar, Clock, ArrowRight, ArrowLeft, CheckCircle, CreditCard, Banknote, Smartphone } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { formatCurrency } from '@/lib/utils'
+import {
+  API_URL,
+  getToken,
+  saveLocalAppointment,
+  saveLocalPayment,
+} from '@/lib/api'
 
 type Step = 'mode' | 'calendar' | 'intake' | 'review' | 'payment' | 'confirmation'
 
@@ -34,6 +40,14 @@ export default function BookPage() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
   const [reason, setReason] = useState('')
   const [symptoms, setSymptoms] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'upi' | 'card'>('upi')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [bookingResult, setBookingResult] = useState<{
+    appointmentRef: string
+    paymentStatus: string
+    paymentMethod: string
+    meetingUrl: string
+  } | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -317,13 +331,114 @@ export default function BookPage() {
     </div>
   )
 
+  const handleConfirmPayment = async () => {
+    if (!currentMode) return
+    setIsSubmitting(true)
+    const fallbackRef = `SH-${Math.floor(1000 + Math.random() * 9000)}`
+    const jitsiAppId = process.env.NEXT_PUBLIC_JITSI_APP_ID || 'vpaas-magic-cookie-ca1cdc0845874b5cac19a5976a91e19b'
+    const fallbackMeetingUrl = `https://8x8.vc/${jitsiAppId}/srihari-${fallbackRef.toLowerCase()}`
+    const scheduledDateObj = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      parseInt(selectedDate || String(today.getDate()), 10)
+    )
+    const scheduledAt = scheduledDateObj.toISOString()
+
+    try {
+      const token = getToken()
+      if (token) {
+        const aptRes = await fetch(`${API_URL}/api/appointments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            service_id: currentMode.id,
+            mode: currentMode.id,
+            scheduled_at: scheduledAt,
+            reason_for_visit: reason,
+            symptoms,
+          }),
+        })
+        if (aptRes.ok) {
+          const aptData = await aptRes.json()
+          const apt = aptData.appointment
+          const payRes = await fetch(`${API_URL}/api/payments/verify`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              appointment_id: apt.id,
+              payment_method: paymentMethod,
+              amount_inr: currentMode.price,
+            }),
+          })
+          const payData = await payRes.json().catch(() => ({}))
+          const finalApt = payData.appointment || {
+            ...apt,
+            status: 'confirmed',
+            payment_status: paymentMethod === 'cash' ? 'cash_pending' : 'paid',
+            payment_method: paymentMethod,
+          }
+          saveLocalAppointment(finalApt)
+          if (payData.payment) saveLocalPayment(payData.payment)
+          setBookingResult({
+            appointmentRef: finalApt.appointment_ref,
+            paymentStatus: finalApt.payment_status,
+            paymentMethod,
+            meetingUrl: finalApt.meeting_url || fallbackMeetingUrl,
+          })
+          setStep('confirmation')
+          return
+        }
+      }
+
+      const localApt = {
+        id: `local-${Date.now()}`,
+        appointment_ref: fallbackRef,
+        mode: currentMode.title,
+        status: 'confirmed',
+        payment_status: paymentMethod === 'cash' ? 'cash_pending' : 'paid',
+        payment_method: paymentMethod,
+        scheduled_at: scheduledAt,
+        duration_minutes: currentMode.duration,
+        price_inr: currentMode.price,
+        reason_for_visit: reason,
+        meeting_url: fallbackMeetingUrl,
+        created_at: new Date().toISOString(),
+      }
+      saveLocalAppointment(localApt)
+      saveLocalPayment({
+        id: `pay-${Date.now()}`,
+        payment_ref: `PAY-${Math.floor(1000 + Math.random() * 9000)}`,
+        appointment_id: localApt.id,
+        amount_inr: currentMode.price,
+        payment_method: paymentMethod,
+        status: paymentMethod === 'cash' ? 'cash_pending' : 'completed',
+        created_at: new Date().toISOString(),
+      })
+      setBookingResult({
+        appointmentRef: fallbackRef,
+        paymentStatus: localApt.payment_status,
+        paymentMethod,
+        meetingUrl: fallbackMeetingUrl,
+      })
+      setStep('confirmation')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   const renderPaymentStep = () => (
     <div>
       <button onClick={() => setStep('review')} className="text-sm text-primary hover:underline mb-4 flex items-center gap-1">
         <ArrowLeft className="w-4 h-4" /> Back
       </button>
       <h2 className="text-h2 text-dark-text mb-2">Payment</h2>
-      <p className="text-body text-muted mb-6">Complete payment to confirm your appointment.</p>
+      <p className="text-body text-muted mb-6">Choose Cash or instant Test Bypass for UPI / Card.</p>
 
       <Card className="mb-6">
         <div className="flex items-center gap-3 mb-4">
@@ -331,8 +446,8 @@ export default function BookPage() {
             <CreditCard className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <p className="font-medium text-dark-text">Razorpay Secure Checkout</p>
-            <p className="text-xs text-muted">Demo mode — no real payment will be processed</p>
+            <p className="font-medium text-dark-text">Checkout Options</p>
+            <p className="text-xs text-muted">UPI &amp; Card use test bypass; Cash is collected at clinic / delivery</p>
           </div>
         </div>
         <div className="flex justify-between items-center py-3 border-t border-dark-text/10">
@@ -342,10 +457,33 @@ export default function BookPage() {
       </Card>
 
       <div className="space-y-3 mb-6">
-        {['Credit/Debit Card', 'UPI', 'Net Banking', 'Wallets'].map((method) => (
-          <button key={method} className="w-full card text-left hover:shadow-md transition-shadow flex items-center justify-between">
-            <span className="text-sm font-medium text-dark-text">{method}</span>
-            <ArrowRight className="w-4 h-4 text-muted" />
+        {[
+          { id: 'cash' as const, label: 'Cash (Pay at Clinic / Delivery)', desc: 'Confirm booking now and pay in cash', icon: Banknote },
+          { id: 'upi' as const, label: 'UPI (Test Bypass)', desc: 'Instant test payment confirmation without gateway redirect', icon: Smartphone },
+          { id: 'card' as const, label: 'Credit / Debit Card (Test Bypass)', desc: 'Instant test payment confirmation without card entry', icon: CreditCard },
+        ].map((method) => (
+          <button
+            key={method.id}
+            type="button"
+            onClick={() => setPaymentMethod(method.id)}
+            className={`w-full card text-left transition-all flex items-center justify-between ${
+              paymentMethod === method.id ? 'ring-2 ring-primary border-primary bg-sage/20' : 'hover:shadow-md'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-sage rounded-lg flex items-center justify-center shrink-0">
+                <method.icon className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-dark-text">{method.label}</p>
+                <p className="text-xs text-muted">{method.desc}</p>
+              </div>
+            </div>
+            <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+              paymentMethod === method.id ? 'border-primary bg-primary' : 'border-dark-text/20'
+            }`}>
+              {paymentMethod === method.id && <span className="w-2 h-2 rounded-full bg-white" />}
+            </span>
           </button>
         ))}
       </div>
@@ -358,8 +496,10 @@ export default function BookPage() {
         <Button variant="secondary" onClick={() => setStep('review')}>
           <ArrowLeft className="w-4 h-4 mr-2" /> Back
         </Button>
-        <Button onClick={() => setStep('confirmation')}>
-          Pay {formatCurrency(currentMode?.price || 0)}
+        <Button onClick={handleConfirmPayment} isLoading={isSubmitting}>
+          {paymentMethod === 'cash'
+            ? `Confirm Cash Booking (${formatCurrency(currentMode?.price || 0)})`
+            : `Bypass & Pay ${formatCurrency(currentMode?.price || 0)} (${paymentMethod.toUpperCase()})`}
         </Button>
       </div>
     </div>
@@ -378,22 +518,45 @@ export default function BookPage() {
         <div className="space-y-3">
           <div className="flex justify-between">
             <span className="text-sm text-muted">Appointment ID</span>
-            <span className="text-sm font-mono font-medium text-dark-text">#SH-{Math.floor(Math.random() * 10000)}</span>
+            <span className="text-sm font-mono font-medium text-dark-text">
+              #{bookingResult?.appointmentRef || 'SH-1001'}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-sm text-muted">Mode</span>
             <span className="text-sm font-medium text-dark-text">{currentMode?.title}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-sm text-muted">Date & Time</span>
+            <span className="text-sm text-muted">Date &amp; Time</span>
             <span className="text-sm font-medium text-dark-text">
               {selectedDate ? `${MONTHS[today.getMonth()]} ${selectedDate}` : '-'} at {selectedTime}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-sm text-muted">Status</span>
-            <span className="pill pill-success">Confirmed</span>
+            <span className="text-sm text-muted">Payment Method</span>
+            <span className="text-sm font-medium text-dark-text uppercase">
+              {bookingResult?.paymentMethod || paymentMethod}
+            </span>
           </div>
+          <div className="flex justify-between">
+            <span className="text-sm text-muted">Payment Status</span>
+            <span className={`pill ${bookingResult?.paymentStatus === 'cash_pending' ? 'pill-warning' : 'pill-success'}`}>
+              {bookingResult?.paymentStatus === 'cash_pending' ? 'Cash Pending' : 'Paid'}
+            </span>
+          </div>
+          {bookingResult?.meetingUrl && (
+            <div className="pt-2 border-t border-dark-text/10">
+              <a
+                href={bookingResult.meetingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary w-full text-sm"
+              >
+                <Video className="w-4 h-4 mr-2" />
+                Open Jitsi Video Room
+              </a>
+            </div>
+          )}
         </div>
       </Card>
       <p className="text-sm text-muted mb-6">

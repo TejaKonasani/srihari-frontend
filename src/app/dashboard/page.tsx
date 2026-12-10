@@ -1,18 +1,32 @@
+'use client'
+
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Calendar, Video, FileText, Truck, CreditCard, Bell, Clock, CheckCircle } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Calendar, Video, FileText, Truck, CreditCard, LogOut, Bell, Clock, CheckCircle } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { StatusPill } from '@/components/ui/ServiceCard'
+import {
+  API_URL,
+  clearSession,
+  getLocalAppointments,
+  getToken,
+  getUser,
+  type StoredAppointment,
+  type StoredUser,
+} from '@/lib/api'
 
-const NEXT_APPOINTMENT = {
+const DEFAULT_APPOINTMENT = {
   id: 'SH-4521',
   mode: 'Video Consultation',
-  date: 'March 18, 2027',
+  date: 'December 18, 2026',
   time: '11:00 AM IST',
   status: 'confirmed' as const,
   doctor: 'Dr. S. Hari Rao',
+  meetingUrl: 'https://8x8.vc/vpaas-magic-cookie-ca1cdc0845874b5cac19a5976a91e19b/srihari-demo',
 }
 
 const PRESCRIPTIONS = [
@@ -30,38 +44,109 @@ const PAYMENTS = [
 ]
 
 export default function DashboardPage() {
+  const router = useRouter()
+  const [user, setUser] = useState<StoredUser | null>(null)
+  const [latestApt, setLatestApt] = useState<StoredAppointment | null>(null)
+
+  useEffect(() => {
+    setUser(getUser())
+    const localApts = getLocalAppointments()
+    if (localApts.length > 0) {
+      setLatestApt(localApts[0])
+    }
+    const token = getToken()
+    if (token) {
+      fetch(`${API_URL}/api/appointments`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.appointments?.length > 0) {
+            setLatestApt(data.appointments[0])
+          }
+        })
+        .catch(() => {})
+    }
+  }, [])
+
+  const nextAppointment = latestApt
+    ? {
+        id: latestApt.appointment_ref,
+        mode: latestApt.mode,
+        date: new Date(latestApt.scheduled_at).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }),
+        time: 'Scheduled Slot',
+        status: 'confirmed' as const,
+        doctor: 'Dr. S. Hari Rao',
+        meetingUrl: latestApt.meeting_url || DEFAULT_APPOINTMENT.meetingUrl,
+      }
+    : DEFAULT_APPOINTMENT
+
+  const handleLogout = () => {
+    clearSession()
+    router.push('/login')
+  }
+
   return (
     <div className="min-h-screen bg-ivory">
       <PublicHeader />
-      <main className="pt-16 lg:pt-20 pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="pt-24 lg:pt-32 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Welcome */}
-          <div className="mb-8">
-            <h1 className="text-h2 text-dark-text mb-1">Welcome back, Asha</h1>
-            <p className="text-body text-muted">Here's an overview of your health journey with Srihari Homeopathy.</p>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-h2 text-dark-text mb-1">
+                Welcome back, {user?.full_name || 'Guest'}
+              </h1>
+              <p className="text-body text-muted">
+                {user?.email
+                  ? `Signed in as ${user.email}`
+                  : "Here's an overview of your health journey with Srihari Homeopathy."}
+              </p>
+            </div>
+            {user ? (
+              <Button variant="secondary" onClick={handleLogout}>
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign Out
+              </Button>
+            ) : (
+              <Link href="/login" className="btn btn-secondary">
+                Sign In
+              </Link>
+            )}
           </div>
 
           {/* Next Appointment Card */}
-          {NEXT_APPOINTMENT && (
+          {nextAppointment && (
             <Card variant="elevated" className="mb-8 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <Calendar className="w-5 h-5" />
-                    <span className="text-sm font-medium text-primary-foreground/80">Next Appointment</span>
+                    <span className="text-sm font-medium text-primary-foreground/80">
+                      Next Appointment ({nextAppointment.id})
+                    </span>
                   </div>
                   <h2 className="text-h3 font-heading font-semibold mb-1">
-                    {NEXT_APPOINTMENT.mode} with {NEXT_APPOINTMENT.doctor}
+                    {nextAppointment.mode} with {nextAppointment.doctor}
                   </h2>
                   <p className="text-sm text-primary-foreground/80">
-                    {NEXT_APPOINTMENT.date} at {NEXT_APPOINTMENT.time}
+                    {nextAppointment.date} • {nextAppointment.time}
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <Button variant="secondary" className="border-primary-foreground text-primary-foreground hover:bg-white/10">
+                  <a
+                    href={nextAppointment.meetingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary border-primary-foreground text-primary-foreground hover:bg-white/10"
+                  >
                     <Video className="w-4 h-4 mr-2" />
-                    Join When Ready
-                  </Button>
+                    Join Video Call
+                  </a>
                   <Link href="/appointments" className="btn btn-tertiary text-primary-foreground hover:underline">
                     View Details
                   </Link>

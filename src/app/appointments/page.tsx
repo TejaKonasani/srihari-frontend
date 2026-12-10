@@ -1,29 +1,71 @@
+'use client'
+
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Calendar, Video, Clock, ArrowLeft, Plus } from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
 import { Card } from '@/components/ui/Card'
+import { API_URL, getLocalAppointments, getToken } from '@/lib/api'
 
-const APPOINTMENTS = [
+interface AppointmentRow {
+  id: string
+  ref: string
+  mode: string
+  doctor: string
+  date: string
+  status: string
+  paymentStatus?: string
+  meetingUrl?: string
+}
+
+const DEFAULT_APPOINTMENTS: AppointmentRow[] = [
   {
     id: 'APT-001',
+    ref: 'SH-4521',
     mode: 'Video Consultation',
     doctor: 'Dr. S. Hari Rao',
     date: '2026-12-18',
-    time: '10:30 AM',
     status: 'Confirmed',
-  },
-  {
-    id: 'APT-000',
-    mode: 'Initial Video Consultation',
-    doctor: 'Dr. S. Hari Rao',
-    date: '2026-11-28',
-    time: '04:00 PM',
-    status: 'Completed',
   },
 ]
 
 export default function AppointmentsPage() {
+  const [appointments, setAppointments] = useState<AppointmentRow[]>(DEFAULT_APPOINTMENTS)
+
+  useEffect(() => {
+    const mapItems = (items: ReturnType<typeof getLocalAppointments>): AppointmentRow[] =>
+      items.map((a) => ({
+        id: a.id,
+        ref: a.appointment_ref,
+        mode: a.mode,
+        doctor: 'Dr. S. Hari Rao',
+        date: new Date(a.scheduled_at).toLocaleDateString('en-IN'),
+        status: a.status === 'confirmed' ? 'Confirmed' : a.status,
+        paymentStatus: a.payment_status,
+        meetingUrl: a.meeting_url,
+      }))
+
+    const local = getLocalAppointments()
+    if (local.length > 0) {
+      setAppointments([...mapItems(local), ...DEFAULT_APPOINTMENTS])
+    }
+
+    const token = getToken()
+    if (token) {
+      fetch(`${API_URL}/api/appointments`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.appointments?.length > 0) {
+            setAppointments([...mapItems(data.appointments), ...DEFAULT_APPOINTMENTS])
+          }
+        })
+        .catch(() => {})
+    }
+  }, [])
+
   return (
     <div className="min-h-screen bg-ivory flex flex-col">
       <PublicHeader />
@@ -44,20 +86,23 @@ export default function AppointmentsPage() {
           </div>
 
           <div className="space-y-4">
-            {APPOINTMENTS.map((apt) => (
+            {appointments.map((apt) => (
               <Card key={apt.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 bg-sage rounded-xl flex items-center justify-center shrink-0">
                     <Video className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <h2 className="text-h3 font-semibold text-dark-text">{apt.mode}</h2>
-                      <span className={`pill ${apt.status === 'Confirmed' ? 'pill-success' : 'pill-info'}`}>
-                        {apt.status}
-                      </span>
+                      <span className="pill pill-success">{apt.status}</span>
+                      {apt.paymentStatus && (
+                        <span className={`pill ${apt.paymentStatus === 'cash_pending' ? 'pill-warning' : 'pill-info'}`}>
+                          {apt.paymentStatus === 'cash_pending' ? 'Cash Pending' : 'Paid'}
+                        </span>
+                      )}
                     </div>
-                    <p className="text-small text-muted">{apt.doctor} • {apt.id}</p>
+                    <p className="text-small text-muted">{apt.doctor} • {apt.ref}</p>
                     <div className="flex items-center gap-4 mt-2 text-sm text-dark-text">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-4 h-4 text-primary" />
@@ -65,12 +110,22 @@ export default function AppointmentsPage() {
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-4 h-4 text-primary" />
-                        {apt.time}
+                        Scheduled Slot
                       </span>
                     </div>
                   </div>
                 </div>
-                {apt.status === 'Confirmed' && (
+                {apt.meetingUrl ? (
+                  <a
+                    href={apt.meetingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary"
+                  >
+                    <Video className="w-4 h-4 mr-2" />
+                    Join Video
+                  </a>
+                ) : (
                   <Link href="/book" className="btn btn-secondary">
                     Reschedule
                   </Link>
