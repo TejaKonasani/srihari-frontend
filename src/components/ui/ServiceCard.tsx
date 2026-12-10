@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 import { Video, Headphones, MapPin, Clock, ArrowRight } from 'lucide-react'
 import { Card, CardContent, CardFooter } from '@/components/ui/Card'
