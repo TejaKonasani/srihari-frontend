@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Manrope, Inter } from 'next/font/google'
 import './globals.css'
 
@@ -18,7 +18,13 @@ export const metadata: Metadata = {
   title: 'Srihari Homeopathy - Premium Homeopathic Care',
   description: 'Professional homeopathy practice in Hyderabad. Online video consultations, appointment booking, and medicine delivery. Book your consultation today.',
   keywords: 'homeopathy, homeopathic doctor, Hyderabad, online consultation, video consultation, natural medicine',
-  viewport: 'width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover',
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
   themeColor: '#174C47',
 }
 
