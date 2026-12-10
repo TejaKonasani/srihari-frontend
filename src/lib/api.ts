@@ -5,28 +5,66 @@ export interface StoredUser {
   id: string
   email: string
   full_name: string
+  gender?: string
+  age?: number
   phone?: string
+  whatsapp?: string
   role: string
+}
+
+export interface StoredReminder {
+  label: string
+  offset_label: string
+  scheduled_for: string
+  status: 'scheduled' | 'sent'
+}
+
+export interface StoredPrescription {
+  id: string
+  remedies: string[]
+  notes: string
+  signed_by: string
+  signed_at: string
+}
+
+export interface StoredFollowUp {
+  interval: '1_week' | '1_month'
+  label: string
+  recommended_date: string
+  message: string
 }
 
 export interface StoredAppointment {
   id: string
   appointment_ref: string
+  patient_name?: string
+  patient_gender?: string
+  patient_age?: number
+  patient_phone?: string
+  patient_whatsapp?: string
+  patient_email?: string
   mode: string
   status: string
   payment_status: string
   payment_method?: string
+  invoice_number?: string
   scheduled_at: string
   duration_minutes: number
   price_inr: number
   reason_for_visit?: string
+  symptoms?: string
   meeting_url?: string
+  portal_room_path?: string
+  reminders?: StoredReminder[]
+  prescription?: StoredPrescription
+  followup?: StoredFollowUp
   created_at: string
 }
 
 export interface StoredPayment {
   id: string
   payment_ref: string
+  invoice_number?: string
   appointment_id?: string
   amount_inr: number
   payment_method: string

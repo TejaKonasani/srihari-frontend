@@ -3,7 +3,21 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Calendar, Video, FileText, Truck, CreditCard, LogOut, Bell, Clock, CheckCircle } from 'lucide-react'
+import {
+  Calendar,
+  Video,
+  FileText,
+  Truck,
+  CreditCard,
+  LogOut,
+  Bell,
+  Clock,
+  CheckCircle,
+  MapPin,
+  KeyRound,
+  Download,
+  RefreshCw,
+} from 'lucide-react'
 import PublicHeader from '@/components/layout/PublicHeader'
 import PublicFooter from '@/components/layout/PublicFooter'
 import { Card } from '@/components/ui/Card'
@@ -15,251 +29,349 @@ import {
   getLocalAppointments,
   getToken,
   getUser,
+  saveLocalAppointment,
+  setSession,
   type StoredAppointment,
   type StoredUser,
 } from '@/lib/api'
 
-const DEFAULT_APPOINTMENT = {
-  id: 'SH-4521',
-  mode: 'Video Consultation',
-  date: 'December 18, 2026',
-  time: '11:00 AM IST',
-  status: 'confirmed' as const,
-  doctor: 'Dr. S. Hari Rao',
-  meetingUrl: 'https://8x8.vc/vpaas-magic-cookie-ca1cdc0845874b5cac19a5976a91e19b/srihari-demo',
+function openPrintablePrescription(apt: StoredAppointment) {
+  if (!apt.prescription) return
+  const w = window.open('', '_blank', 'width=720,height=840')
+  if (!w) return
+  w.document.write(`<!doctype html><html><head><title>Prescription ${apt.prescription.id}</title>
+    <style>body{font-family:Georgia,serif;padding:40px;color:#172D25;background:#FFF9EF;}
+    h1{color:#123D2B;margin-bottom:4px;} .sub{color:#5F6D62;font-size:12px;letter-spacing:2px;text-transform:uppercase;}
+    .box{background:#fff;border:1px solid #E4E5D9;border-radius:14px;padding:24px;margin-top:24px;}
+    li{margin-bottom:8px;}</style></head><body>
+    <h1>Dr. Srihari's</h1><div class="sub">Homeopathy &amp; Wellness</div>
+    <div class="box">
+      <p><strong>Prescription ID:</strong> ${apt.prescription.id} &nbsp;|&nbsp; <strong>Appointment:</strong> #${apt.appointment_ref}</p>
+      <p><strong>Patient:</strong> ${apt.patient_name || 'Patient'} &nbsp;|&nbsp; <strong>Date:</strong> ${new Date(apt.prescription.signed_at).toLocaleDateString('en-IN')}</p>
+      <hr/>
+      <h3>Prescribed Remedies</h3>
+      <ul>${apt.prescription.remedies.map((r) => `<li>${r}</li>`).join('')}</ul>
+      <p><strong>Instructions:</strong> ${apt.prescription.notes}</p>
+      ${apt.followup ? `<p><strong>Recommended Follow-up:</strong> ${apt.followup.message}</p>` : ''}
+      <p style="margin-top:32px;"><strong>Signed by:</strong> ${apt.prescription.signed_by}</p>
+    </div>
+    <script>window.onload=function(){window.print();}</script>
+  </body></html>`)
+  w.document.close()
 }
-
-const PRESCRIPTIONS = [
-  { id: 'RX-001', date: 'March 10, 2027', status: 'completed' as const, hasMedicine: true },
-  { id: 'RX-002', date: 'February 20, 2027', status: 'completed' as const, hasMedicine: false },
-]
-
-const MEDICINE_REQUESTS = [
-  { id: 'MR-001', prescription: 'RX-001', status: 'delivered' as const, items: 3 },
-]
-
-const PAYMENTS = [
-  { id: 'PAY-001', date: 'March 10, 2027', amount: 500, status: 'paid' as const, description: 'Initial Video Consultation' },
-  { id: 'PAY-002', date: 'February 20, 2027', amount: 300, status: 'paid' as const, description: 'Follow-up Video' },
-]
 
 export default function DashboardPage() {
   const router = useRouter()
   const [user, setUser] = useState<StoredUser | null>(null)
-  const [latestApt, setLatestApt] = useState<StoredAppointment | null>(null)
+  const [appointments, setAppointments] = useState<StoredAppointment[]>([])
+  const [newPassword, setNewPassword] = useState('')
+  const [pwMessage, setPwMessage] = useState('')
+  const [pwLoading, setPwLoading] = useState(false)
 
   useEffect(() => {
-    setUser(getUser())
-    const localApts = getLocalAppointments()
-    if (localApts.length > 0) {
-      setLatestApt(localApts[0])
+    const params = new URLSearchParams(window.location.search)
+    const magicToken = params.get('magic')
+
+    const loadData = (activeToken: string | null) => {
+      const localApts = getLocalAppointments()
+      if (localApts.length > 0) setAppointments(localApts)
+      if (activeToken) {
+        fetch(`${API_URL}/api/appointments`, {
+          headers: { Authorization: `Bearer ${activeToken}` },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data?.appointments?.length > 0) {
+              setAppointments(data.appointments)
+              data.appointments.forEach((a: StoredAppointment) => saveLocalAppointment(a))
+            }
+          })
+          .catch(() => {})
+      }
     }
-    const token = getToken()
-    if (token) {
-      fetch(`${API_URL}/api/appointments`, {
-        headers: { Authorization: `Bearer ${token}` },
+
+    if (magicToken) {
+      fetch(`${API_URL}/api/auth/magic`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: magicToken }),
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          if (data?.appointments?.length > 0) {
-            setLatestApt(data.appointments[0])
+          if (data?.user && data?.token) {
+            setSession(data.user, data.token)
+            setUser(data.user)
+            loadData(data.token)
+            window.history.replaceState({}, '', '/dashboard')
+          } else {
+            setUser(getUser())
+            loadData(getToken())
           }
         })
-        .catch(() => {})
+        .catch(() => {
+          setUser(getUser())
+          loadData(getToken())
+        })
+    } else {
+      setUser(getUser())
+      loadData(getToken())
     }
   }, [])
 
-  const nextAppointment = latestApt
-    ? {
-        id: latestApt.appointment_ref,
-        mode: latestApt.mode,
-        date: new Date(latestApt.scheduled_at).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        }),
-        time: 'Scheduled Slot',
-        status: 'confirmed' as const,
-        doctor: 'Dr. S. Hari Rao',
-        meetingUrl: latestApt.meeting_url || DEFAULT_APPOINTMENT.meetingUrl,
-      }
-    : DEFAULT_APPOINTMENT
+  const activeApt = appointments.find((a) => a.status !== 'cancelled' && a.status !== 'completed') || appointments[0]
+  const completedWithRx = appointments.filter((a) => a.prescription)
 
   const handleLogout = () => {
     clearSession()
     router.push('/login')
   }
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setPwMessage('')
+    const token = getToken()
+    if (!token) {
+      setPwMessage('Please sign in first.')
+      return
+    }
+    setPwLoading(true)
+    try {
+      const res = await fetch(`${API_URL}/api/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ new_password: newPassword }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        setPwMessage('Password updated successfully.')
+        setNewPassword('')
+      } else {
+        setPwMessage(data.error || 'Could not update password.')
+      }
+    } finally {
+      setPwLoading(false)
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-ivory">
+    <div className="min-h-screen bg-ivory flex flex-col">
       <PublicHeader />
-      <main className="pt-24 lg:pt-32 pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <main className="flex-1 pt-[76px] lg:pt-[84px] pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Welcome */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-h2 text-dark-text mb-1">
+              <h1 className="text-h2 text-primary-deep mb-1">
                 Welcome back, {user?.full_name || 'Guest'}
               </h1>
               <p className="text-body text-muted">
                 {user?.email
-                  ? `Signed in as ${user.email}`
-                  : "Here's an overview of your health journey with Srihari Homeopathy."}
+                  ? `Signed in as ${user.phone || user.email}`
+                  : "Here's an overview of your health journey with Dr. Srihari's Homeopathy & Wellness."}
               </p>
             </div>
-            {user ? (
-              <Button variant="secondary" onClick={handleLogout}>
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
-              </Button>
-            ) : (
-              <Link href="/login" className="btn btn-secondary">
-                Sign In
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/staff" className="btn btn-tertiary text-xs">
+                Doctor / Staff Console
               </Link>
-            )}
+              {user ? (
+                <Button variant="secondary" onClick={handleLogout}>
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sign Out
+                </Button>
+              ) : (
+                <Link href="/login" className="btn btn-secondary">
+                  Sign In
+                </Link>
+              )}
+            </div>
           </div>
 
-          {/* Next Appointment Card */}
-          {nextAppointment && (
-            <Card variant="elevated" className="mb-8 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground">
+          {/* Upcoming / Latest Appointment Card */}
+          {activeApt ? (
+            <Card variant="elevated" className="mb-8 bg-gradient-to-r from-primary to-primary-dark text-ivory border-0">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="w-5 h-5" />
-                    <span className="text-sm font-medium text-primary-foreground/80">
-                      Next Appointment ({nextAppointment.id})
+                    <Calendar className="w-5 h-5 text-fresh-sage" />
+                    <span className="text-sm font-medium text-ivory/85">
+                      {activeApt.status === 'completed' ? 'Latest Consultation' : 'Upcoming Appointment'} (#{activeApt.appointment_ref})
                     </span>
                   </div>
-                  <h2 className="text-h3 font-heading font-semibold mb-1">
-                    {nextAppointment.mode} with {nextAppointment.doctor}
+                  <h2 className="text-h3 font-heading font-semibold text-ivory mb-1 capitalize">
+                    {activeApt.mode} Consultation with Dr. S. Hari Rao
                   </h2>
-                  <p className="text-sm text-primary-foreground/80">
-                    {nextAppointment.date} • {nextAppointment.time}
+                  <p className="text-sm text-ivory/85">
+                    {new Date(activeApt.scheduled_at).toLocaleString('en-IN', {
+                      dateStyle: 'full',
+                      timeStyle: 'short',
+                      timeZone: 'Asia/Kolkata',
+                    })}{' '}
+                    IST
                   </p>
+                  {activeApt.mode === 'in-person' && (
+                    <p className="text-xs text-champagne mt-2 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 shrink-0" />
+                      Arrive 30 minutes early at MyScape MEA, Financial District, Hyderabad 500032
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <a
-                    href={nextAppointment.meetingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-secondary border-primary-foreground text-primary-foreground hover:bg-white/10"
-                  >
-                    <Video className="w-4 h-4 mr-2" />
-                    Join Video Call
-                  </a>
-                  <Link href="/appointments" className="btn btn-tertiary text-primary-foreground hover:underline">
-                    View Details
+                  {activeApt.mode !== 'in-person' && activeApt.portal_room_path && activeApt.status !== 'completed' && (
+                    <Link
+                      href={activeApt.portal_room_path}
+                      className="btn bg-ivory text-primary-deep hover:bg-champagne"
+                    >
+                      <Video className="w-4 h-4 mr-2" />
+                      Consultation Room
+                    </Link>
+                  )}
+                  <Link href="/appointments" className="btn btn-tertiary text-ivory hover:underline">
+                    Manage Appointments
                   </Link>
                 </div>
               </div>
+            </Card>
+          ) : (
+            <Card className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-h3 text-primary-deep mb-1">No Upcoming Appointments</h2>
+                <p className="text-small text-muted">
+                  Book an online video, audio, or in-person consultation with Dr. S. Hari Rao.
+                </p>
+              </div>
+              <Link href="/book" className="btn btn-primary">
+                Book Consultation
+              </Link>
             </Card>
           )}
 
           {/* Quick Actions */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
             {[
-              { icon: Calendar, label: 'Book New', href: '/book', color: 'bg-primary' },
-              { icon: FileText, label: 'Prescriptions', href: '/prescriptions', color: 'bg-blue-600' },
-              { icon: Truck, label: 'Medicines', href: '/medicines', color: 'bg-green-600' },
-              { icon: CreditCard, label: 'Payments', href: '/payments', color: 'bg-amber-600' },
+              { icon: Calendar, label: 'Book New', href: '/book' },
+              { icon: Clock, label: 'Appointments', href: '/appointments' },
+              { icon: FileText, label: 'Prescriptions', href: '/prescriptions' },
+              { icon: CreditCard, label: 'Payments', href: '/payments' },
             ].map((action) => (
               <Link key={action.label} href={action.href}>
-                <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer h-full">
-                  <div className={`w-12 h-12 ${action.color} rounded-xl flex items-center justify-center mx-auto mb-3`}>
-                    <action.icon className="w-6 h-6 text-white" />
+                <Card className="text-center hover:-translate-y-1 hover:shadow-card-hover transition-all cursor-pointer h-full">
+                  <div className="w-12 h-12 bg-sage rounded-2xl flex items-center justify-center mx-auto mb-3 text-primary">
+                    <action.icon className="w-6 h-6" />
                   </div>
-                  <p className="text-sm font-medium text-dark-text">{action.label}</p>
+                  <p className="text-sm font-semibold text-primary-deep">{action.label}</p>
                 </Card>
               </Link>
             ))}
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6">
-            {/* Recent Prescriptions */}
+            {/* Prescriptions & Follow-up */}
             <Card>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-h3 font-heading font-semibold text-dark-text">Recent Prescriptions</h2>
-                <Link href="/prescriptions" className="text-sm text-primary hover:underline">View All</Link>
+                <h2 className="text-h3 text-primary-deep">Prescriptions &amp; Follow-ups</h2>
+                <Link href="/appointments" className="text-sm text-primary font-semibold hover:underline">
+                  View All
+                </Link>
               </div>
-              <div className="space-y-3">
-                {PRESCRIPTIONS.map((rx) => (
-                  <div key={rx.id} className="flex items-center justify-between p-3 bg-sage/30 rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium text-dark-text">{rx.id}</p>
-                      <p className="text-xs text-muted">{rx.date}</p>
+              {completedWithRx.length === 0 ? (
+                <p className="text-small text-muted py-4">
+                  Once your consultation is completed, your signed prescription PDF and any follow-up recommendation will appear here.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {completedWithRx.map((apt) => (
+                    <div key={apt.id} className="p-4 bg-sage/35 rounded-2xl border border-botanical-border space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-bold text-primary-deep">
+                            {apt.prescription?.id} &bull; #{apt.appointment_ref}
+                          </p>
+                          <p className="text-xs text-muted">
+                            Signed by {apt.prescription?.signed_by}
+                          </p>
+                        </div>
+                        <StatusPill status="completed" />
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          variant="secondary"
+                          onClick={() => openPrintablePrescription(apt)}
+                          className="text-xs px-3 min-h-[38px]"
+                        >
+                          <Download className="w-3.5 h-3.5 mr-1.5" />
+                          Download Prescription PDF
+                        </Button>
+                        {apt.followup && (
+                          <Link
+                            href={`/book?mode=followup`}
+                            className="btn btn-primary text-xs px-3 min-h-[38px]"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                            Book Follow-up ({apt.followup.label})
+                          </Link>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <StatusPill status={rx.status} />
-                      {rx.hasMedicine && <Truck className="w-4 h-4 text-muted" />}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </Card>
 
-            {/* Medicine Requests */}
+            {/* Security / Change Password & Reminders */}
             <Card>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-h3 font-heading font-semibold text-dark-text">Medicine Requests</h2>
-                <Link href="/medicines" className="text-sm text-primary hover:underline">View All</Link>
+              <div className="flex items-center gap-2 mb-4">
+                <KeyRound className="w-5 h-5 text-primary" />
+                <h2 className="text-h3 text-primary-deep">Account &amp; Password</h2>
               </div>
-              <div className="space-y-3">
-                {MEDICINE_REQUESTS.map((mr) => (
-                  <div key={mr.id} className="flex items-center justify-between p-3 bg-sage/30 rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium text-dark-text">{mr.id}</p>
-                      <p className="text-xs text-muted">{mr.items} items from {mr.prescription}</p>
-                    </div>
-                    <StatusPill status={mr.status} />
+              {user ? (
+                <form onSubmit={handleChangePassword} className="space-y-3">
+                  <p className="text-xs text-muted">
+                    Username: <strong className="text-primary-deep">{user.phone || user.email}</strong>. Update your system-generated password below if desired:
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="password"
+                      minLength={8}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="input flex-1"
+                      placeholder="New password (min 8 chars)"
+                      required
+                    />
+                    <Button type="submit" isLoading={pwLoading}>
+                      Update
+                    </Button>
                   </div>
-                ))}
-              </div>
-            </Card>
+                  {pwMessage && (
+                    <p className="text-xs font-medium text-primary">{pwMessage}</p>
+                  )}
+                </form>
+              ) : (
+                <p className="text-small text-muted">
+                  Sign in or complete a consultation booking to manage your password and reminders.
+                </p>
+              )}
 
-            {/* Payment History */}
-            <Card>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-h3 font-heading font-semibold text-dark-text">Payment History</h2>
-                <Link href="/payments" className="text-sm text-primary hover:underline">View All</Link>
-              </div>
-              <div className="space-y-3">
-                {PAYMENTS.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between p-3 bg-sage/30 rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium text-dark-text">{p.description}</p>
-                      <p className="text-xs text-muted">{p.date}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-dark-text">₹{p.amount}</p>
-                      <StatusPill status={p.status} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {/* Reminders */}
-            <Card>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-h3 font-heading font-semibold text-dark-text">Reminders & Notifications</h2>
-                <Bell className="w-5 h-5 text-muted" />
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-start gap-3 p-3 bg-amber-50 rounded-lg">
-                  <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-dark-text">Upcoming Follow-up</p>
-                    <p className="text-xs text-muted">Schedule your follow-up after consultation</p>
+              {activeApt?.reminders && activeApt.reminders.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-botanical-border">
+                  <p className="text-xs font-bold text-primary-deep flex items-center gap-1.5 mb-2">
+                    <Bell className="w-4 h-4 text-primary" />
+                    Automated Reminders for #{activeApt.appointment_ref}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeApt.reminders.map((r) => (
+                      <span key={r.offset_label} className="pill pill-info">
+                        <CheckCircle className="w-3 h-3 mr-1 text-primary" />
+                        {r.label}
+                      </span>
+                    ))}
                   </div>
                 </div>
-                <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
-                  <CheckCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-dark-text">Welcome!</p>
-                    <p className="text-xs text-muted">Complete your profile for a better experience</p>
-                  </div>
-                </div>
-              </div>
+              )}
             </Card>
           </div>
         </div>

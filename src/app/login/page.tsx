@@ -117,16 +117,16 @@ export default function LoginPage() {
 
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                      <label className="label" htmlFor="email">Email</label>
+                      <label className="label" htmlFor="email">Phone Number or Email</label>
                       <div className="relative">
                         <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                         <input
                           id="email"
-                          type="email"
+                          type="text"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           className="input pl-11"
-                          placeholder="you@example.com"
+                          placeholder="Phone number or email"
                           required
                         />
                       </div>
