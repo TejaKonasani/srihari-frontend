@@ -1,10 +1,12 @@
 {
   "framework": "nextjs",
   "buildCommand": "npm install && npm run build",
-  "installCommand": "npm install",
+  "installCommand": "npm install --legacy-peer-deps",
   "outputDirectory": ".next",
   "regions": ["iad1"],
   "env": {
-    "NEXT_PUBLIC_APP_URL": "https://srihari-frontend.vercel.app"
-  }
+    "NEXT_PUBLIC_APP_URL": "https://srihari-frontend.vercel.app",
+    "NEXT_PUBLIC_SUPABASE_URL": ""
+  },
+  "githubProjectId": "prj_GzVVFGofWn80EtIheOcAiAFYGYX2"
 }
