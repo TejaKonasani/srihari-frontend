@@ -103,10 +103,10 @@ export default function LoginPage() {
                       <BrandWordmark size="sm" href="" />
                     </div>
                     <h2 className="text-h2 text-primary-deep text-[28px] mb-1">
-                      Patient Login
+                      Portal Login
                     </h2>
                     <p className="text-small text-muted">
-                      Access your appointments, consultations, and wellness plan.
+                      Sign in as a patient or practitioner to access your dashboard.
                     </p>
                   </div>
 

@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Calendar, LogIn } from 'lucide-react'
+import { Menu, X, Calendar, LogIn, LayoutDashboard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BrandWordmark } from '@/components/brand/BrandWordmark'
+import { getUser, type StoredUser } from '@/lib/api'
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
@@ -20,7 +21,12 @@ const NAV_LINKS = [
 export default function PublicHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [currentUser, setCurrentUser] = useState<StoredUser | null>(null)
   const pathname = usePathname()
+
+  useEffect(() => {
+    setCurrentUser(getUser())
+  }, [pathname])
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 12)
@@ -100,13 +106,23 @@ export default function PublicHeader() {
 
             {/* Right Desktop Actions */}
             <div className="hidden xl:flex items-center gap-3">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-[14px] font-semibold text-primary-deep hover:text-primary rounded-xl hover:bg-sage/60 transition-colors min-h-[44px]"
-              >
-                <LogIn className="w-4 h-4" />
-                Login
-              </Link>
+              {currentUser ? (
+                <Link
+                  href={['doctor', 'admin', 'assistant', 'owner'].includes(currentUser.role) ? '/doctor' : '/dashboard'}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-[14px] font-semibold text-primary-deep hover:text-primary rounded-xl hover:bg-sage/60 transition-colors min-h-[44px]"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  {['doctor', 'admin', 'assistant', 'owner'].includes(currentUser.role) ? 'Doctor Portal' : 'Dashboard'}
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-[14px] font-semibold text-primary-deep hover:text-primary rounded-xl hover:bg-sage/60 transition-colors min-h-[44px]"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Login
+                </Link>
+              )}
               <Link href="/book" className="btn btn-primary text-[14px] px-5">
                 <Calendar className="w-4 h-4 mr-2" />
                 Book Consultation
