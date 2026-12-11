@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { Menu, X, Calendar, LogIn, LayoutDashboard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BrandWordmark } from '@/components/brand/BrandWordmark'
+import { ChangeUIButton } from '@/components/theme/ChangeUIButton'
 import { getUser, type StoredUser } from '@/lib/api'
 
 const NAV_LINKS = [
@@ -95,7 +96,7 @@ export default function PublicHeader() {
                     {link.label}
                     <span
                       className={cn(
-                        'absolute left-3.5 right-3.5 bottom-1 h-[2px] bg-primary rounded-full transition-transform duration-200 origin-left',
+                        'theme-nav-underline absolute left-3.5 right-3.5 bottom-1 h-[2px] bg-primary rounded-full transition-transform duration-200 origin-left',
                         isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                       )}
                     />
@@ -106,6 +107,7 @@ export default function PublicHeader() {
 
             {/* Right Desktop Actions */}
             <div className="hidden xl:flex items-center gap-3">
+              <ChangeUIButton />
               {currentUser ? (
                 <Link
                   href={['doctor', 'admin', 'assistant', 'owner'].includes(currentUser.role) ? '/doctor' : '/dashboard'}
@@ -131,6 +133,7 @@ export default function PublicHeader() {
 
             {/* Mobile / Tablet Actions */}
             <div className="flex xl:hidden items-center gap-2">
+              <ChangeUIButton compact />
               <Link
                 href="/book"
                 className="hidden sm:inline-flex btn btn-primary text-[13px] px-4 min-h-[42px]"

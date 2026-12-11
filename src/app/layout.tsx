@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, DM_Serif_Display, Manrope } from 'next/font/google'
 import './globals.css'
+import { ThemeProvider } from '@/components/theme/ThemeProvider'
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -23,7 +24,7 @@ const manrope = Manrope({
 })
 
 export const metadata: Metadata = {
-  title: "Dr. Srihari's Homeopathy & Wellness â€” Thoughtful Care, Naturally",
+  title: "Dr. Srihari's Homeopathy & Wellness — Thoughtful Care, Naturally",
   description:
     'Online homeopathic consultations, made simple. Personalized constitutional care with Dr. Srihari.',
   keywords:
@@ -38,6 +39,8 @@ export const viewport: Viewport = {
   themeColor: '#164D38',
 }
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('srihari_ui_theme');if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`
+
 export default function RootLayout({
   children,
 }: {
@@ -46,10 +49,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${cormorant.variable} ${dmSerif.variable} ${manrope.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="font-body antialiased bg-ivory text-dark-text selection:bg-sage selection:text-primary-deep">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   )

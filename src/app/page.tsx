@@ -155,7 +155,7 @@ export default function HomePage() {
 
                 <h1 className="text-hero text-primary-deep">
                   Thoughtful care,{' '}
-                  <span className="italic text-primary">naturally.</span>
+                  <span className="italic text-primary theme-hero-accent">naturally.</span>
                 </h1>
 
                 <p className="text-body md:text-lg text-muted max-w-xl">
@@ -242,6 +242,7 @@ export default function HomePage() {
               {SERVICES.map((service) => (
                 <ServiceCard
                   key={service.id}
+                  variant={service.id}
                   title={service.title}
                   description={service.description}
                   duration={service.duration}
@@ -260,7 +261,7 @@ export default function HomePage() {
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="text-h2 text-primary-deep mb-3">
-                The Homeopathic Way to Wellness
+                The Homeopathic Way to <span className="italic theme-wellness-accent">Wellness</span>
               </h2>
               <p className="text-body text-muted">
                 A gentle, individualized, and holistic approach to support your body&rsquo;s natural balance and long-term well-being.
@@ -268,9 +269,10 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
-              {WELLNESS_AREAS.map((area) => (
+              {WELLNESS_AREAS.map((area, index) => (
                 <div
                   key={area.label}
+                  data-wellness-index={index}
                   className="card-interactive text-center flex flex-col items-center justify-center py-6 px-4"
                 >
                   <div className="w-12 h-12 rounded-2xl bg-sage flex items-center justify-center text-primary mb-3">
@@ -284,7 +286,7 @@ export default function HomePage() {
         </BotanicalBackground>
 
         {/* Doctor Introduction */}
-        <section className="py-16 lg:py-20 bg-cream/60">
+        <section className="theme-doctor-section py-16 lg:py-20 bg-cream/60">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="card p-6 sm:p-10 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-4">
@@ -312,7 +314,7 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
-              <div className="lg:col-span-4 bg-sage/55 rounded-[20px] border border-botanical-border p-6 space-y-3">
+              <div className="theme-doctor-overview lg:col-span-4 bg-sage/55 rounded-[20px] border border-botanical-border p-6 space-y-3">
                 <p className="text-xs font-bold uppercase tracking-[1.5px] text-primary">
                   Practice Overview
                 </p>
@@ -346,8 +348,8 @@ export default function HomePage() {
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {HOW_IT_WORKS_STEPS.map((item) => (
-                <div key={item.step} className="card-interactive relative">
+              {HOW_IT_WORKS_STEPS.map((item, index) => (
+                <div key={item.step} data-step-index={index} className="card-interactive relative">
                   <div className="flex items-center justify-between mb-4">
                     <span className="w-12 h-12 rounded-2xl bg-sage flex items-center justify-center text-primary">
                       <item.icon className="w-6 h-6" />
@@ -365,7 +367,7 @@ export default function HomePage() {
         </section>
 
         {/* Health Articles Preview */}
-        <section className="py-16 lg:py-20 bg-cream/60 border-t border-botanical-border/70">
+        <section className="theme-articles-section py-16 lg:py-20 bg-cream/60 border-t border-botanical-border/70">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>

@@ -13,6 +13,7 @@ interface ServiceCardProps {
   href?: string
   featured?: boolean
   eligible?: boolean
+  variant?: 'video' | 'audio' | 'followup' | 'in-person' | string
 }
 
 export function ServiceCard({
@@ -24,9 +25,11 @@ export function ServiceCard({
   href = '/book',
   featured = false,
   eligible = true,
+  variant,
 }: ServiceCardProps) {
   return (
     <div
+      data-service-variant={variant}
       className={cn(
         'card-interactive relative flex flex-col h-full',
         featured && 'border-primary/40 bg-gradient-to-b from-[#FFFDF8] to-sage/30',
@@ -34,7 +37,7 @@ export function ServiceCard({
       )}
     >
       {featured && (
-        <span className="absolute -top-3 right-6 px-3 py-1 rounded-full text-xs font-bold bg-primary text-white shadow-sm">
+        <span className="service-badge absolute -top-3 right-6 px-3 py-1 rounded-full text-xs font-bold bg-primary text-white shadow-sm">
           Most Popular
         </span>
       )}
@@ -61,7 +64,7 @@ export function ServiceCard({
       </div>
 
       {eligible ? (
-        <Link href={href} className="btn btn-primary w-full group">
+        <Link href={href} className="service-cta btn btn-primary w-full group">
           Book Consultation
           <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>

@@ -46,23 +46,23 @@ export function FloatingLeaves({ density = 'hero' }: FloatingLeavesProps) {
           />
           <path
             d="M12 52C26 36 39 23 54 11"
-            stroke="#164D38"
+            stroke="var(--color-primary)"
             strokeOpacity="0.32"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
           <path
             d="M27 36C27 29 29 24 34 20M34 29C40 28 45 25 48 21"
-            stroke="#164D38"
+            stroke="var(--color-primary)"
             strokeOpacity="0.2"
             strokeWidth="1.1"
             strokeLinecap="round"
           />
           <defs>
             <linearGradient id={`leafGrad-${leaf.id}`} x1="10" y1="54" x2="56" y2="9" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#6F8E5E" />
-              <stop offset="0.55" stopColor="#819B70" />
-              <stop offset="1" stopColor="#C7D9B5" />
+              <stop stopColor="var(--leaf-1)" />
+              <stop offset="0.55" stopColor="var(--leaf-2)" />
+              <stop offset="1" stopColor="var(--wave-1)" />
             </linearGradient>
           </defs>
         </svg>

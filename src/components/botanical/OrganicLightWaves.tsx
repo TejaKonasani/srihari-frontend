@@ -35,21 +35,21 @@ export function OrganicLightWaves({ subtle = false }: { subtle?: boolean }) {
         />
         <defs>
           <linearGradient id="ribbonSage1" x1="0" y1="200" x2="1440" y2="250" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#C7D9B5" stopOpacity="0" />
-            <stop offset="0.35" stopColor="#C7D9B5" stopOpacity="0.24" />
-            <stop offset="0.7" stopColor="#819B70" stopOpacity="0.16" />
-            <stop offset="1" stopColor="#C7D9B5" stopOpacity="0" />
+            <stop stopColor="var(--wave-1)" stopOpacity="0" />
+            <stop offset="0.35" stopColor="var(--wave-1)" stopOpacity="0.28" />
+            <stop offset="0.7" stopColor="var(--wave-2)" stopOpacity="0.2" />
+            <stop offset="1" stopColor="var(--wave-1)" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="ribbonChampagne" x1="0" y1="250" x2="1440" y2="250" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#F2DFC3" stopOpacity="0" />
-            <stop offset="0.45" stopColor="#F2DFC3" stopOpacity="0.32" />
-            <stop offset="0.8" stopColor="#C7D9B5" stopOpacity="0.18" />
-            <stop offset="1" stopColor="#F2DFC3" stopOpacity="0" />
+            <stop stopColor="var(--wave-2)" stopOpacity="0" />
+            <stop offset="0.45" stopColor="var(--wave-2)" stopOpacity="0.32" />
+            <stop offset="0.8" stopColor="var(--wave-1)" stopOpacity="0.2" />
+            <stop offset="1" stopColor="var(--wave-2)" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="ribbonHighlight" x1="0" y1="300" x2="1440" y2="260" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#FFF9EF" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#FFF9EF" stopOpacity="0.7" />
-            <stop offset="1" stopColor="#FFF9EF" stopOpacity="0" />
+            <stop stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.65" />
+            <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
       </svg>

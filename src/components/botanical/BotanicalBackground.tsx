@@ -18,29 +18,31 @@ export function BotanicalBackground({
 }: BotanicalBackgroundProps) {
   return (
     <div
-      className={cn('relative w-full overflow-hidden', className)}
+      className={cn('relative w-full overflow-hidden transition-colors duration-300', className)}
       style={{
         background:
           intensity === 'calm'
-            ? 'linear-gradient(180deg, #FFF9EF 0%, #F8F2E7 100%)'
-            : 'linear-gradient(135deg, #FFF9EF 0%, #F8F2E7 48%, #E8EEDC 100%)',
+            ? 'var(--gradient-calm)'
+            : intensity === 'hero'
+            ? 'var(--gradient-hero)'
+            : 'var(--gradient-section)',
       }}
     >
       {/* Layer 4: Soft radial sunlight & bokeh */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-[-8%] w-[560px] h-[560px] rounded-full opacity-60 blur-3xl"
+        className="pointer-events-none absolute -top-28 right-[-8%] w-[560px] h-[560px] rounded-full opacity-75 blur-3xl transition-all duration-500"
         style={{
           background:
-            'radial-gradient(circle, rgba(242,223,195,0.75) 0%, rgba(199,217,181,0.34) 48%, rgba(255,249,239,0) 76%)',
+            'radial-gradient(circle, var(--glow-1) 0%, var(--glow-2) 50%, transparent 76%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-[-8%] w-[440px] h-[440px] rounded-full opacity-45 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-[-8%] w-[440px] h-[440px] rounded-full opacity-60 blur-3xl transition-all duration-500"
         style={{
           background:
-            'radial-gradient(circle, rgba(199,217,181,0.55) 0%, rgba(242,223,195,0.22) 55%, rgba(255,249,239,0) 80%)',
+            'radial-gradient(circle, var(--glow-2) 0%, var(--glow-1) 55%, transparent 80%)',
         }}
       />
 
